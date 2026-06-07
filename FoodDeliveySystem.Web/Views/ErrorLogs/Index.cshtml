@@ -1,0 +1,55 @@
+@model List<ErrorLogModel>
+@{
+    ViewData["Title"] = "Error Logs";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0 fw-bold">Error Logs</h4>
+    <span class="badge bg-danger fs-6">@Model.Count errors</span>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-muted text-center">
+                No errors logged. The system is processing orders cleanly.
+                Use the <a asp-controller="Simulator" asp-action="Index">Simulator's "Send Invalid Orders"</a> button
+                to test error logging.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Error ID</th>
+                            <th>Order ID</th>
+                            <th>Error Message</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model)
+                        {
+                            <tr>
+                                <td class="text-muted small">@log.ErrorId</td>
+                                <td class="font-monospace small">
+                                    @(string.IsNullOrEmpty(log.OrderId) ? "-" : log.OrderId)
+                                </td>
+                                <td class="text-danger">@log.ErrorMessage</td>
+                                <td class="small text-muted">@log.ErrorTime.ToString("dd MMM yyyy HH:mm:ss")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

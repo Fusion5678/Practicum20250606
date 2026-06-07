@@ -1,0 +1,111 @@
+@model OrderModel
+@{
+    ViewData["Title"] = "Submit Order";
+}
+
+<h4 class="mb-4 fw-bold">Submit Order</h4>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        @if (ViewBag.Message != null)
+        {
+            var alertClass = (bool)ViewBag.Success ? "alert-success" : "alert-danger";
+            <div class="alert @alertClass alert-dismissible mb-3">
+                @ViewBag.Message
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header bg-white"><strong>Order Details</strong></div>
+            <div class="card-body">
+                <form asp-action="Submit" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Order ID</label>
+                        <input asp-for="OrderId" class="form-control font-monospace" readonly />
+                        <div class="form-text">Auto-generated. Do not change.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Customer Name <span class="text-danger">*</span></label>
+                        <input asp-for="CustomerName" class="form-control" placeholder="e.g. John Smith" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Restaurant <span class="text-danger">*</span></label>
+                        <select asp-for="RestaurantName" class="form-select" required>
+                            <option value="">-- Select a restaurant --</option>
+                            <option>QuickBite Pizza</option>
+                            <option>Burger Hub</option>
+                            <option>Chicken Palace</option>
+                            <option>Sushi Express</option>
+                            <option>Veggie Bowl</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Food Items <span class="text-danger">*</span></label>
+                        <input asp-for="FoodItems" class="form-control" placeholder="e.g. Pizza, Coke" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Order Amount (R) <span class="text-danger">*</span></label>
+                        <input asp-for="OrderAmount" class="form-control" type="number" step="0.01" min="1"
+                               placeholder="e.g. 185.50" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Delivery Address <span class="text-danger">*</span></label>
+                        <select asp-for="DeliveryAddress" class="form-select" required>
+                            <option value="">-- Select area --</option>
+                            <option>Rosebank, Johannesburg</option>
+                            <option>Sandton, Johannesburg</option>
+                            <option>Midrand, Johannesburg</option>
+                            <option>Randburg, Johannesburg</option>
+                            <option>Fourways, Johannesburg</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Payment Status <span class="text-danger">*</span></label>
+                        <select asp-for="PaymentStatus" class="form-select" required>
+                            <option value="">-- Select --</option>
+                            <option>Paid</option>
+                            <option>Pending</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Order</button>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary ms-2">Back to Dashboard</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-white"><strong>System Flow</strong></div>
+            <div class="card-body">
+                <ol class="small mb-0">
+                    <li class="mb-1">Form submits order to ASP.NET Core web app</li>
+                    <li class="mb-1">Web app serializes order as JSON and HTTP POSTs to Azure Function</li>
+                    <li class="mb-1">Azure Function <code>IngestOrder</code> validates all required fields</li>
+                    <li class="mb-1">Valid orders are inserted into the <code>Orders</code> table</li>
+                    <li class="mb-1">A record is added to <code>ProcessedOrders</code> with status "Processed"</li>
+                    <li class="mb-1">Restaurant totals are updated in <code>OrderAnalytics</code></li>
+                    <li class="mb-1">Invalid orders are logged in <code>ErrorLogs</code></li>
+                    <li>Dashboard reflects the new data immediately</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white"><strong>JSON payload sent to Azure Function</strong></div>
+            <div class="card-body p-0">
+                <pre class="p-3 mb-0 bg-light rounded small">{
+  "orderId": "ORD20260606123000",
+  "customerName": "John Smith",
+  "restaurantName": "QuickBite Pizza",
+  "foodItems": "Pizza, Coke",
+  "orderAmount": 185.50,
+  "deliveryAddress": "Rosebank, Johannesburg",
+  "orderTime": "2026-06-06T12:30:00",
+  "paymentStatus": "Paid"
+}</pre>
+            </div>
+        </div>
+    </div>
+</div>

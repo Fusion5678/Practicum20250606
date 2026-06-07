@@ -1,0 +1,179 @@
+@{
+    ViewData["Title"] = "Order Simulator";
+}
+
+<h4 class="mb-4 fw-bold">Order Simulator</h4>
+
+<div class="row g-4">
+    <!-- Controls -->
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header bg-white"><strong>Bulk Order Generator</strong></div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    Generates random food delivery orders with realistic data and sends them directly
+                    to the <code>IngestOrder</code> Azure Function HTTP Trigger. Orders are sent
+                    concurrently (20 at a time) to simulate peak load.
+                </p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="runSimulator(100, false)" id="btn100">
+                        Send 100 Orders
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="runSimulator(500, false)" id="btn500">
+                        Send 500 Orders
+                    </button>
+                    <button class="btn btn-primary" onclick="runSimulator(1000, false)" id="btn1000">
+                        Send 1000 Orders
+                    </button>
+                </div>
+                <hr />
+                <div class="d-grid">
+                    <button class="btn btn-outline-danger" onclick="runSimulator(0, true)" id="btnInvalid">
+                        Send Invalid Orders
+                    </button>
+                </div>
+                <div class="mt-2 small text-muted">
+                    Invalid orders have missing required fields or zero amounts.
+                    They will be rejected by the function and saved to <strong>Error Logs</strong>.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white"><strong>Sample Data Used</strong></div>
+            <div class="card-body small">
+                <div class="mb-2"><strong>Restaurants:</strong> QuickBite Pizza, Burger Hub, Chicken Palace, Sushi Express, Veggie Bowl</div>
+                <div class="mb-2"><strong>Areas:</strong> Rosebank, Sandton, Midrand, Randburg, Fourways (Johannesburg)</div>
+                <div class="mb-2"><strong>Order amounts:</strong> R50 - R500 (random)</div>
+                <div><strong>Payment:</strong> 75% Paid, 25% Pending</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Results</strong>
+                <span id="statusBadge" class="badge bg-secondary">Ready</span>
+            </div>
+            <div class="card-body" id="resultsPanel">
+                <div class="text-muted small py-3 text-center">
+                    Click a button on the left to start generating orders.
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4" id="messagesCard" style="display:none;">
+            <div class="card-header bg-white">
+                <strong>Response Messages</strong>
+                <span class="text-muted small ms-2">(first 10 shown)</span>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush font-monospace" id="messagesList"
+                    style="font-size:0.78rem;"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    var allButtons = ['btn100', 'btn500', 'btn1000', 'btnInvalid'];
+
+    function setButtonsDisabled(disabled) {
+        allButtons.forEach(function(id) {
+            document.getElementById(id).disabled = disabled;
+        });
+    }
+
+    function runSimulator(count, sendInvalid) {
+        var badge = document.getElementById('statusBadge');
+        var panel = document.getElementById('resultsPanel');
+        var messagesCard = document.getElementById('messagesCard');
+        var messagesList = document.getElementById('messagesList');
+
+        badge.className = 'badge bg-warning text-dark';
+        badge.textContent = 'Running...';
+        panel.innerHTML =
+            '<div class="d-flex align-items-center gap-2 py-3 justify-content-center">' +
+            '<div class="spinner-border spinner-border-sm text-primary"></div>' +
+            '<span>Sending ' + (sendInvalid ? 'invalid test' : count.toString()) + ' orders to Azure Function...</span>' +
+            '</div>';
+        messagesCard.style.display = 'none';
+        setButtonsDisabled(true);
+
+        fetch('/Simulator/Run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ count: count, sendInvalid: sendInvalid })
+        })
+        .then(function(response) {
+            if (!response.ok) throw new Error('Server returned ' + response.status);
+            return response.json();
+        })
+        .then(function(data) {
+            badge.className = 'badge bg-success';
+            badge.textContent = 'Done';
+
+            var startStr = new Date(data.startTime).toLocaleTimeString();
+            var endStr   = new Date(data.endTime).toLocaleTimeString();
+
+            panel.innerHTML =
+                '<div class="row g-3">' +
+                  '<div class="col-6 col-lg-3">' +
+                    '<div class="border rounded p-3 text-center">' +
+                      '<div class="text-muted small">Orders Sent</div>' +
+                      '<div class="fs-3 fw-bold">' + data.ordersSent + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="col-6 col-lg-3">' +
+                    '<div class="border rounded p-3 text-center">' +
+                      '<div class="text-muted small">Successful</div>' +
+                      '<div class="fs-3 fw-bold text-success">' + data.successfulOrders + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="col-6 col-lg-3">' +
+                    '<div class="border rounded p-3 text-center">' +
+                      '<div class="text-muted small">Failed / Invalid</div>' +
+                      '<div class="fs-3 fw-bold text-danger">' + data.failedOrders + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="col-6 col-lg-3">' +
+                    '<div class="border rounded p-3 text-center">' +
+                      '<div class="text-muted small">Duration</div>' +
+                      '<div class="fs-3 fw-bold">' + data.durationSeconds.toFixed(1) + 's</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="col-12 small text-muted">' +
+                    'Start: ' + startStr + ' &mdash; End: ' + endStr +
+                  '</div>' +
+                '</div>';
+
+            messagesList.innerHTML = '';
+            (data.messages || []).forEach(function(msg) {
+                var li = document.createElement('li');
+                li.className = 'list-group-item py-1';
+                li.textContent = msg;
+                if (msg.indexOf('[FAIL]') !== -1) {
+                    li.classList.add('list-group-item-danger');
+                }
+                messagesList.appendChild(li);
+            });
+            messagesCard.style.display = '';
+        })
+        .catch(function(err) {
+            badge.className = 'badge bg-danger';
+            badge.textContent = 'Error';
+            panel.innerHTML =
+                '<div class="alert alert-danger mb-0">' +
+                'Request failed: ' + err.message +
+                '. Make sure the Azure Function is running and the URL in appsettings.json is correct.' +
+                '</div>';
+        })
+        .finally(function() {
+            setButtonsDisabled(false);
+        });
+    }
+</script>
+}

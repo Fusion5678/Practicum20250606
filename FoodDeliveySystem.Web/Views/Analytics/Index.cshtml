@@ -1,0 +1,75 @@
+@model List<RestaurantAnalyticsViewModel>
+@{
+    ViewData["Title"] = "Restaurant Analytics";
+    var grandTotal = Model.Sum(x => x.TotalRevenue);
+    var totalOrders = Model.Sum(x => x.TotalOrders);
+}
+
+<h4 class="mb-4 fw-bold">Restaurant Analytics</h4>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-muted text-center">
+                No analytics data available. Orders need to be in the database first.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Restaurant</th>
+                            <th class="text-end">Total Orders</th>
+                            <th class="text-end">Total Revenue</th>
+                            <th class="text-end">Avg Order Value</th>
+                            <th>Revenue Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var pct = grandTotal > 0
+                                ? (double)item.TotalRevenue / (double)grandTotal * 100
+                                : 0;
+                            var avg = item.TotalOrders > 0
+                                ? item.TotalRevenue / item.TotalOrders
+                                : 0;
+                            <tr>
+                                <td class="fw-semibold">@item.RestaurantName</td>
+                                <td class="text-end">@item.TotalOrders</td>
+                                <td class="text-end fw-semibold">R @item.TotalRevenue.ToString("N2")</td>
+                                <td class="text-end">R @avg.ToString("N2")</td>
+                                <td style="min-width:180px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height:8px;">
+                                            <div class="progress-bar bg-warning"
+                                                 style="width:@pct.ToString("F0")%"></div>
+                                        </div>
+                                        <span class="small text-muted">@pct.ToString("F1")%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light fw-bold">
+                        <tr>
+                            <td>Total</td>
+                            <td class="text-end">@totalOrders</td>
+                            <td class="text-end">R @grandTotal.ToString("N2")</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>

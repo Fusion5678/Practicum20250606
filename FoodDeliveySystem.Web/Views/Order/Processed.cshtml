@@ -1,0 +1,64 @@
+@model List<OrderModel>
+@{
+    ViewData["Title"] = "Processed Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0 fw-bold">Processed Orders</h4>
+    <span class="badge bg-secondary fs-6">@Model.Count total</span>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-muted text-center">
+                No orders found. Use the <a asp-controller="Simulator" asp-action="Index">Simulator</a>
+                or <a asp-controller="Order" asp-action="Submit">Submit Order</a> to add orders.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Restaurant</th>
+                            <th>Food Items</th>
+                            <th>Amount</th>
+                            <th>Address</th>
+                            <th>Order Status</th>
+                            <th>Driver Status</th>
+                            <th>Payment</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="font-monospace small">@order.OrderId</td>
+                                <td>@order.CustomerName</td>
+                                <td>@order.RestaurantName</td>
+                                <td class="small text-muted">@order.FoodItems</td>
+                                <td class="fw-semibold">R @order.OrderAmount.ToString("N2")</td>
+                                <td class="small">@order.DeliveryAddress</td>
+                                <td><span class="badge bg-success">@order.OrderStatus</span></td>
+                                <td><span class="badge bg-warning text-dark">@order.DriverStatus</span></td>
+                                <td>@order.PaymentStatus</td>
+                                <td class="small text-muted">@order.OrderTime.ToString("dd MMM HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - QuickBite Delivery</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body { background-color: #f4f6f9; }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; letter-spacing: 0.5px; }
+        .nav-link.active-page { color: #fff !important; font-weight: 600; }
+        .card { border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .card-stat { border-left: 4px solid #e85d04; }
+        .stat-value { font-size: 2rem; font-weight: 700; line-height: 1; }
+        .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6c757d; }
+        .badge-received { background-color: #198754; }
+        footer { font-size: 0.82rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark navbar-expand-md mb-4 shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand text-warning" asp-controller="Home" asp-action="Index">QuickBite</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Order" asp-action="Submit">Submit Order</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Order" asp-action="Processed">Processed Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Analytics" asp-action="Index">Restaurant Analytics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="ErrorLogs" asp-action="Index">Error Logs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Simulator" asp-action="Index">Simulator</a>
+                    </li>
+                </ul>
+                <span class="navbar-text text-secondary small d-none d-lg-block">Real-Time Delivery Processing</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="bg-dark text-secondary py-3 mt-4">
+        <div class="container-fluid px-4">
+            QuickBite Real-Time Delivery Processing System &copy; 2026
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

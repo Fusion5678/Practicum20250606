@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "FoodDeliverySystens.Function": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7149",
+      "launchBrowser": false
+    }
+  }
+}

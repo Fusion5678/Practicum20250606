@@ -1,0 +1,130 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0 fw-bold">Dashboard</h4>
+    <small class="text-muted">Live data from Azure SQL Database</small>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger alert-dismissible">
+        <strong>Connection Error:</strong> @ViewBag.Error
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-sm-6">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value mt-1">@Model.TotalOrders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value mt-1 text-success">R @Model.TotalRevenue.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="stat-label">Failed Orders</div>
+                <div class="stat-value mt-1 text-danger">@Model.FailedOrders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="stat-label">Avg Order Value</div>
+                <div class="stat-value mt-1">R @Model.AverageOrderValue.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-12">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="stat-label">Most Popular Restaurant</div>
+                @if (!string.IsNullOrEmpty(Model.MostPopularRestaurant))
+                {
+                    <div class="fw-bold fs-5 mt-1">@Model.MostPopularRestaurant</div>
+                    <div class="text-muted small">@Model.MostPopularRestaurantOrders orders</div>
+                }
+                else
+                {
+                    <div class="text-muted mt-1">No data yet</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <a asp-controller="Order" asp-action="Submit" class="btn btn-primary btn-sm me-2">Submit Order</a>
+        <a asp-controller="Simulator" asp-action="Index" class="btn btn-outline-primary btn-sm me-2">Run Simulator</a>
+        <a asp-controller="Order" asp-action="Processed" class="btn btn-outline-secondary btn-sm me-2">View All Orders</a>
+        <a asp-controller="Analytics" asp-action="Index" class="btn btn-outline-secondary btn-sm me-2">Analytics</a>
+        <a asp-controller="ErrorLogs" asp-action="Index" class="btn btn-outline-danger btn-sm">Error Logs</a>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center bg-white">
+        <strong>Recent Orders (last 10)</strong>
+        <a asp-controller="Order" asp-action="Processed" class="btn btn-sm btn-outline-secondary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.RecentOrders.Any())
+        {
+            <div class="p-4 text-muted text-center">
+                No orders in the database yet.
+                <a asp-controller="Simulator" asp-action="Index">Run the simulator</a> or
+                <a asp-controller="Order" asp-action="Submit">submit an order</a> to get started.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Restaurant</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td class="font-monospace small">@order.OrderId</td>
+                                <td>@order.CustomerName</td>
+                                <td>@order.RestaurantName</td>
+                                <td class="fw-semibold">R @order.OrderAmount.ToString("N2")</td>
+                                <td><span class="badge bg-success">@order.OrderStatus</span></td>
+                                <td>@order.PaymentStatus</td>
+                                <td class="small text-muted">@order.OrderTime.ToString("dd MMM HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
